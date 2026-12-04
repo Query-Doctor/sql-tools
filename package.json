@@ -79,7 +79,7 @@
     "@libpg-query/parser": "^17.8.0",
     "@pgsql/types": "^17.6.2",
     "pgsql-deparser": "^17.19.0",
-    "sql-formatter": "15.8.2"
+    "sql-formatter": "15.10.0"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
