@@ -13,6 +13,7 @@
 export {
   fingerprint,
   fingerprintSync,
+  hasSqlDetails,
   loadModule,
   normalize,
   normalizeSync,

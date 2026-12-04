@@ -5,6 +5,7 @@ import { defineConfig } from "tsdown";
 export default defineConfig({
   entry: [
     "src/deparse.ts",
+    "src/fingerprint.ts",
     "src/format.ts",
     "src/ident.ts",
     "src/parse.ts",

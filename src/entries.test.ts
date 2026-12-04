@@ -66,3 +66,13 @@ test("the deparser bundles no parser and no formatter", async () => {
   expect(packages).not.toContain("@libpg-query/parser");
   expect(packages).not.toContain("sql-formatter");
 });
+
+test("the normalized fingerprint bundles the deparser but no parser", async () => {
+  const packages = await packagesBundledFor(
+    "fingerprint",
+    "normalizedFingerprint",
+  );
+  expect(packages).toContain("pgsql-deparser");
+  expect(packages).not.toContain("@libpg-query/parser");
+  expect(packages).not.toContain("sql-formatter");
+});
