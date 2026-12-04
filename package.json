@@ -1,6 +1,6 @@
 {
   "name": "@query-doctor/sql-tools",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Parse, format and fingerprint Postgres SQL, read SQLCommenter tags and quote identifiers",
   "license": "Apache-2.0",
   "author": "Query Doctor",
