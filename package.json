@@ -1,0 +1,95 @@
+{
+  "name": "@query-doctor/sql-tools",
+  "version": "0.1.0",
+  "description": "Parse, format and fingerprint Postgres SQL, read SQLCommenter tags and quote identifiers",
+  "license": "Apache-2.0",
+  "author": "Query Doctor",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Query-Doctor/sql-tools.git"
+  },
+  "files": [
+    "dist/**"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./deparse": {
+      "import": {
+        "types": "./dist/deparse.d.mts",
+        "default": "./dist/deparse.mjs"
+      },
+      "require": {
+        "types": "./dist/deparse.d.cts",
+        "default": "./dist/deparse.cjs"
+      }
+    },
+    "./format": {
+      "import": {
+        "types": "./dist/format.d.mts",
+        "default": "./dist/format.mjs"
+      },
+      "require": {
+        "types": "./dist/format.d.cts",
+        "default": "./dist/format.cjs"
+      }
+    },
+    "./ident": {
+      "import": {
+        "types": "./dist/ident.d.mts",
+        "default": "./dist/ident.mjs"
+      },
+      "require": {
+        "types": "./dist/ident.d.cts",
+        "default": "./dist/ident.cjs"
+      }
+    },
+    "./parse": {
+      "import": {
+        "types": "./dist/parse.d.mts",
+        "default": "./dist/parse.mjs"
+      },
+      "require": {
+        "types": "./dist/parse.d.cts",
+        "default": "./dist/parse.cjs"
+      }
+    },
+    "./sqlcommenter": {
+      "import": {
+        "types": "./dist/sqlcommenter.d.mts",
+        "default": "./dist/sqlcommenter.mjs"
+      },
+      "require": {
+        "types": "./dist/sqlcommenter.d.cts",
+        "default": "./dist/sqlcommenter.cjs"
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsdown",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "lint": "oxlint",
+    "prepublishOnly": "npm run build",
+    "test": "vitest",
+    "test:dist": "node scripts/check-dist.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@libpg-query/parser": "^17.8.0",
+    "@pgsql/types": "^17.6.2",
+    "pgsql-deparser": "^17.19.0",
+    "sql-formatter": "15.8.2"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "oxfmt": "^0.72.0",
+    "oxlint": "^1.96.0",
+    "tsdown": "^0.23.8",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

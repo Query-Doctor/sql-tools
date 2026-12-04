@@ -1,0 +1,38 @@
+{
+  "ignorePatterns": ["dist/**"],
+  "printWidth": 80,
+  "arrowParens": "always",
+  "bracketSpacing": true,
+  "endOfLine": "lf",
+  "semi": true,
+  "singleQuote": false,
+  "tabWidth": 2,
+  "trailingComma": "all",
+  "useTabs": false,
+  "sortImports": {
+    "customGroups": [
+      {
+        "elementNamePattern": ["node:*", "node:*/**"],
+        "groupName": "node-builtin",
+      },
+    ],
+    "groups": [
+      ["node-builtin", "value-builtin"],
+      ["type-import", "value-external"],
+      ["type-internal", "value-internal"],
+      [
+        "type-parent",
+        "type-sibling",
+        "type-index",
+        "value-parent",
+        "value-sibling",
+        "value-index",
+      ],
+      "unknown",
+    ],
+    "internalPattern": [],
+    "newlinesBetween": false,
+    "order": "asc",
+    "ignoreCase": true,
+  },
+}
