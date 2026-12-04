@@ -14,6 +14,7 @@ Runs in Node 20 and later, as ES modules or CommonJS.
 | -------------------------------------- | --------------------------------------------------------------------------------- | ------------------------------ | ------------------------------------------------- |
 | `@query-doctor/sql-tools/parse`        | `parse`, `fingerprint`, `normalize`, `scan`, their `…Sync` variants, `loadModule` | libpg_query as WebAssembly     | 14.5 KB, plus the 1.6 MB `.wasm` (309 KB gzipped) |
 | `@query-doctor/sql-tools/deparse`      | `deparse`, `deparseSync`                                                          | pgsql-deparser, no WebAssembly | 42.3 KB                                           |
+| `@query-doctor/sql-tools/fingerprint`  | `normalizedFingerprint`, `fingerprintAfter`                                       | pgsql-deparser, no WebAssembly | 42.7 KB                                           |
 | `@query-doctor/sql-tools/format`       | `formatSql`                                                                       | sql-formatter                  | 20.0 KB                                           |
 | `@query-doctor/sql-tools/sqlcommenter` | `extractSqlcommenter`                                                             | nothing                        | 0.5 KB                                            |
 | `@query-doctor/sql-tools/ident`        | `PgIdentifier`                                                                    | nothing                        | 1.0 KB                                            |
@@ -33,6 +34,23 @@ await normalize("select * from t where id = 42"); // "select * from t where id =
 ```
 
 `parse` uses libpg_query, which is Postgres's own parser, so it accepts exactly what Postgres 17 accepts. SQL that only Postgres 18 accepts, such as a `VIRTUAL` generated column, is a syntax error. `deparse` drops comments, because the AST does not carry them.
+
+### Fingerprint, ignoring the select list's columns
+
+```ts
+import { normalizedFingerprint } from "@query-doctor/sql-tools/fingerprint";
+import { parse, fingerprint } from "@query-doctor/sql-tools/parse";
+
+const key = async (sql: string) =>
+  normalizedFingerprint(await parse(sql), fingerprint);
+
+(await key("select id, name from users where id = $1")) ===
+  (await key("select email, id from users where id = $1")); // true
+(await key("select id from users where id = $1")) ===
+  (await key("select id from users where email = $1")); // false
+```
+
+`fingerprint` groups queries the way `pg_stat_statements` does, so adding or reordering a column makes a new query. `normalizedFingerprint` drops the plain column references from every select list and sorts what is left, so the same query with different columns keeps one key. Anything else, such as an expression, the `WHERE` or the `FROM`, still changes it. `fingerprintAfter` fingerprints the tree after your own rewrite of each node.
 
 ### Format
 

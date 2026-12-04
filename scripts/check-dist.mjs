@@ -24,6 +24,13 @@ const checks = {
         },
       ],
     }),
+  "@query-doctor/sql-tools/fingerprint": async (m) => {
+    const p = await import("@query-doctor/sql-tools/parse");
+    return m.normalizedFingerprint(
+      await p.parse("select b, a from t"),
+      p.fingerprint,
+    );
+  },
   "@query-doctor/sql-tools/format": (m) => m.formatSql("select 1"),
   "@query-doctor/sql-tools/ident": (m) =>
     m.PgIdentifier.fromString("select").toString(),

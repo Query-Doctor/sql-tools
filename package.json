@@ -1,7 +1,7 @@
 {
   "name": "@query-doctor/sql-tools",
-  "version": "0.1.1",
-  "description": "Parse, format and fingerprint Postgres SQL, read SQLCommenter tags and quote identifiers",
+  "version": "0.2.0",
+  "description": "Parse, format, fingerprint and deparse Postgres SQL, read SQLCommenter tags and quote identifiers",
   "license": "Apache-2.0",
   "author": "Query Doctor",
   "repository": {
@@ -22,6 +22,16 @@
       "require": {
         "types": "./dist/deparse.d.cts",
         "default": "./dist/deparse.cjs"
+      }
+    },
+    "./fingerprint": {
+      "import": {
+        "types": "./dist/fingerprint.d.mts",
+        "default": "./dist/fingerprint.mjs"
+      },
+      "require": {
+        "types": "./dist/fingerprint.d.cts",
+        "default": "./dist/fingerprint.cjs"
       }
     },
     "./format": {
@@ -76,9 +86,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@libpg-query/parser": "^17.8.0",
+    "@libpg-query/parser": "17.8.0",
     "@pgsql/types": "^17.6.2",
-    "pgsql-deparser": "^17.19.0",
+    "pgsql-deparser": "17.19.0",
     "sql-formatter": "15.10.0"
   },
   "devDependencies": {
