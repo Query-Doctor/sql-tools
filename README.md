@@ -10,13 +10,13 @@ Runs in Node 20 and later, as ES modules or CommonJS.
 
 ## Tools
 
-| Import                                 | Exports                                                                           | Loads                             |
-| -------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------- |
-| `@query-doctor/sql-tools/parse`        | `parse`, `fingerprint`, `normalize`, `scan`, their `…Sync` variants, `loadModule` | libpg_query as WebAssembly (2 MB) |
-| `@query-doctor/sql-tools/deparse`      | `deparse`, `deparseSync`                                                          | pgsql-deparser, no WebAssembly    |
-| `@query-doctor/sql-tools/format`       | `formatSql`                                                                       | sql-formatter                     |
-| `@query-doctor/sql-tools/sqlcommenter` | `extractSqlcommenter`                                                             | nothing                           |
-| `@query-doctor/sql-tools/ident`        | `PgIdentifier`                                                                    | nothing                           |
+| Import                                 | Exports                                                                           | Loads                          | Browser bundle, gzipped                           |
+| -------------------------------------- | --------------------------------------------------------------------------------- | ------------------------------ | ------------------------------------------------- |
+| `@query-doctor/sql-tools/parse`        | `parse`, `fingerprint`, `normalize`, `scan`, their `…Sync` variants, `loadModule` | libpg_query as WebAssembly     | 14.5 KB, plus the 1.6 MB `.wasm` (309 KB gzipped) |
+| `@query-doctor/sql-tools/deparse`      | `deparse`, `deparseSync`                                                          | pgsql-deparser, no WebAssembly | 42.3 KB                                           |
+| `@query-doctor/sql-tools/format`       | `formatSql`                                                                       | sql-formatter                  | 19.8 KB                                           |
+| `@query-doctor/sql-tools/sqlcommenter` | `extractSqlcommenter`                                                             | nothing                        | 0.5 KB                                            |
+| `@query-doctor/sql-tools/ident`        | `PgIdentifier`                                                                    | nothing                        | 1.0 KB                                            |
 
 ### Parse and deparse
 
@@ -72,8 +72,9 @@ Quotes the way Postgres's `quote_ident` does: only names that need it.
 
 ## Limits
 
+- **`parse` memory in Node:** once a process has parsed a few hundred queries, V8 recompiles libpg_query's WebAssembly with its optimizing compiler. Over 5,000 parses of a 0.5 KB query, that recompile raised peak RSS from 71 MB to 671 MB and used more CPU than it saved (476 ms against 328 ms). Starting Node with `--liftoff-only` keeps the baseline compiler and the lower numbers. The flag has to be on the command line: Node rejects it in `NODE_OPTIONS`, and setting it at runtime has no effect. V8 lists it as a testing flag, so check that Node still starts after an upgrade.
 - **`parse` in a browser:** the page fetches `libpg-query.wasm` from its own directory, and bundlers do not emit that file. Copy `node_modules/@libpg-query/parser/wasm/libpg-query.wasm` to where your page is served from.
-- **`formatSql` on long queries:** its memory grows faster than its input. An `IN` list of 11 KB used 98 MB of heap, 22 KB used 289 MB and 34 KB used 597 MB.
+- **`formatSql` on long queries:** its memory and time grow faster than its input. One call on an `IN` list of 1 KB raised peak RSS by 7 MB and took 35 ms of CPU; 10 KB took 75 MB and 100 ms; 30 KB took 345 MB and 290 ms.
 
 ## License
 
