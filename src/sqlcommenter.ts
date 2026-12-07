@@ -27,9 +27,17 @@ function decodeKey(key: string): string {
 }
 
 /**
+ * pgjdbc, asked for generated keys, appends `RETURNING` to the text it was
+ * handed, which already ends in the integration's comment.
+ */
+const DRIVER_RETURNING = /^RETURNING\s[^;]*;?$/i;
+
+/**
  * Splits the SQLCommenter comment off the end of a query and reads its tags.
  * A comment with SQL after it, such as the collapsed `IN` list that
  * pg_stat_statements 18 writes, is part of the query and stays where it is.
+ * The one exception is a `RETURNING` clause a driver appended after the
+ * comment: the comment is read and the clause stays in the query.
  */
 export function extractSqlcommenter(query: string): SQLCommenterExtraction {
   const trimmedQuery = query.trimEnd();
@@ -38,14 +46,14 @@ export function extractSqlcommenter(query: string): SQLCommenterExtraction {
   if (startPosition === -1 || endPosition === -1) {
     return { tags: [], queryWithoutTags: trimmedQuery };
   }
-  // Only treat as SQLCommenter if the comment is at the end of the query.
-  // pg_stat_statements (PG 18+) puts /*, ... */ inside IN clauses —
-  // those have SQL after the closing */, so skip them.
   const afterComment = trimmedQuery.slice(endPosition + 2).trim();
-  if (afterComment && afterComment !== ";") {
+  const driverReturning = DRIVER_RETURNING.test(afterComment);
+  if (afterComment && afterComment !== ";" && !driverReturning) {
     return { tags: [], queryWithoutTags: trimmedQuery };
   }
-  const queryWithoutTags = trimmedQuery.slice(0, startPosition);
+  const queryWithoutTags = driverReturning
+    ? `${trimmedQuery.slice(0, startPosition).trimEnd()} ${afterComment}`
+    : trimmedQuery.slice(0, startPosition);
   const tagString = trimmedQuery.slice(startPosition + 2, endPosition).trim();
   if (!tagString || typeof tagString !== "string") {
     return { tags: [], queryWithoutTags: queryWithoutTags };

@@ -68,3 +68,36 @@ test("reads a trailing comment after a collapsed IN list", () => {
       'SELECT * FROM "items" WHERE "items"."id" IN ($1 /*, ... */) ',
   });
 });
+
+test("reads a trailing comment that the driver followed with RETURNING", () => {
+  // pgjdbc asked for generated keys appends RETURNING to the text it was handed,
+  // after the comment an integration appended. These are the texts
+  // pg_stat_statements stored for a Hibernate and a MyBatis insert.
+  expect(
+    extractSqlcommenter(
+      "insert into note (text) values ($1)/*db_driver='hibernate',file='src%2FNotes.java%3A12'*/\nRETURNING *",
+    ),
+  ).toStrictEqual({
+    tags: [
+      { key: "db_driver", value: "hibernate" },
+      { key: "file", value: "src/Notes.java:12" },
+    ],
+    queryWithoutTags: "insert into note (text) values ($1) RETURNING *",
+  });
+  expect(
+    extractSqlcommenter(
+      `insert into customer (id, name) values (default, $1)/*db_driver='mybatis'*/\nRETURNING "id"`,
+    ),
+  ).toStrictEqual({
+    tags: [{ key: "db_driver", value: "mybatis" }],
+    queryWithoutTags: `insert into customer (id, name) values (default, $1) RETURNING "id"`,
+  });
+});
+
+test("keeps a comment followed by more than a RETURNING clause in the query", () => {
+  const query = "update t set a = 1 /* note */ where id = 2 returning id";
+  expect(extractSqlcommenter(query)).toStrictEqual({
+    tags: [],
+    queryWithoutTags: query,
+  });
+});
