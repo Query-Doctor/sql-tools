@@ -13,7 +13,7 @@ Runs in Node 20 and later, as ES modules or CommonJS.
 | Import                                 | Exports                                                                           | Loads                          | Browser bundle, gzipped                           |
 | -------------------------------------- | --------------------------------------------------------------------------------- | ------------------------------ | ------------------------------------------------- |
 | `@query-doctor/sql-tools/parse`        | `parse`, `fingerprint`, `normalize`, `scan`, their `…Sync` variants, `loadModule` | libpg_query as WebAssembly     | 14.5 KB, plus the 1.6 MB `.wasm` (309 KB gzipped) |
-| `@query-doctor/sql-tools/deparse`      | `deparse`, `deparseSync`                                                          | pgsql-deparser, no WebAssembly | 42.3 KB                                           |
+| `@query-doctor/sql-tools/deparse`      | `deparse`, `deparseSync`, `deparseNode`                                           | pgsql-deparser, no WebAssembly | 42.3 KB                                           |
 | `@query-doctor/sql-tools/fingerprint`  | `normalizedFingerprint`, `fingerprintAfter`                                       | pgsql-deparser, no WebAssembly | 42.7 KB                                           |
 | `@query-doctor/sql-tools/format`       | `formatSql`                                                                       | sql-formatter                  | 20.0 KB                                           |
 | `@query-doctor/sql-tools/sqlcommenter` | `extractSqlcommenter`                                                             | nothing                        | 0.5 KB                                            |
@@ -34,6 +34,16 @@ await normalize("select * from t where id = 42"); // "select * from t where id =
 ```
 
 `parse` uses libpg_query, which is Postgres's own parser, so it accepts exactly what Postgres 17 accepts. SQL that only Postgres 18 accepts, such as a `VIRTUAL` generated column, is a syntax error. `deparse` drops comments, because the AST does not carry them.
+
+`deparseNode` turns one node into SQL: a statement, a `WHERE` condition, an expression or a type cast. It writes one line unless `pretty: true` asks for one clause per line.
+
+```ts
+import { deparseNode } from "@query-doctor/sql-tools/deparse";
+
+const [{ stmt }] = (await parse("select a from t where b = 1 and c = 2")).stmts;
+deparseNode(stmt.SelectStmt.whereClause); // "b = 1 AND c = 2"
+deparseNode(stmt, { pretty: true }); // "SELECT a\nFROM t\nWHERE\n  b = 1\n  AND c = 2"
+```
 
 ### Fingerprint, ignoring the select list's columns
 

@@ -7,7 +7,13 @@ import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 
 const checks = {
-  "@query-doctor/sql-tools/deparse": (m) =>
+  "@query-doctor/sql-tools/deparse": (m) => [
+    m.deparseNode({
+      TypeCast: {
+        arg: { ParamRef: { number: 1 } },
+        typeName: { names: [{ String: { sval: "int4" } }] },
+      },
+    }),
     m.deparseSync({
       version: 170007,
       stmts: [
@@ -24,6 +30,7 @@ const checks = {
         },
       ],
     }),
+  ],
   "@query-doctor/sql-tools/fingerprint": async (m) => {
     const p = await import("@query-doctor/sql-tools/parse");
     return m.normalizedFingerprint(
